@@ -112,7 +112,7 @@ public class DodajClanController {
             coordinator.Coordinator.getInstanca().osveziClanFormu();
         } catch (Exception ex) {
             UIHelper.showOperationError(dcf, Konstante.ERROR_SAVE_MEMBER, ex);
-            refreshFormFromServer(original);
+            osveziFormuSaServera(original);
         }
     }
 
@@ -128,7 +128,7 @@ public class DodajClanController {
         }
     }
 
-    private void refreshFormFromServer(ClanDrustva original) {
+    private void osveziFormuSaServera(ClanDrustva original) {
         if (original == null || original.getClanID() <= 0) {
             return;
         }

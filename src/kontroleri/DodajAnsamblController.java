@@ -98,7 +98,7 @@ public class DodajAnsamblController {
             coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
         } catch (Exception ex) {
             UIHelper.showOperationError(daf, Konstante.ERROR_SAVE_ENSEMBLE, ex);
-            refreshFormFromServer(original);
+            osveziFormuSaServera(original);
         }
     }
 
@@ -150,7 +150,7 @@ public class DodajAnsamblController {
         return res.isEmpty() ? null : res;
     }
 
-    private void refreshFormFromServer(Ansambl original) {
+    private void osveziFormuSaServera(Ansambl original) {
         if (original == null || original.getAnsamblID() <= 0) {
             return;
         }
