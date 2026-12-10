@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JDialogFormInfo">
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="2"/>
     <Property name="title" type="java.lang.String" value="Doga\u0111aj"/>
@@ -28,24 +28,24 @@
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" attributes="0">
                       <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="lblNaziv" min="-2" max="-2" attributes="0"/>
-                          <Component id="lblDatum" min="-2" max="-2" attributes="0"/>
-                          <Component id="lblMesto" min="-2" max="-2" attributes="0"/>
-                          <Component id="lblAnsambl" min="-2" max="-2" attributes="0"/>
+                          <Component id="jLabelNaziv" min="-2" max="-2" attributes="0"/>
+                          <Component id="jLabelDatum" min="-2" max="-2" attributes="0"/>
+                          <Component id="jLabelMesto" min="-2" max="-2" attributes="0"/>
+                          <Component id="jLabelAnsambl" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace type="separate" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="txtNaziv" pref="260" max="32767" attributes="0"/>
-                          <Component id="spnDatum" max="32767" attributes="0"/>
-                          <Component id="cmbMesto" min="-2" pref="260" max="32767" attributes="0"/>
-                          <Component id="cmbAnsambl" min="-2" pref="260" max="32767" attributes="0"/>
+                          <Component id="jTextFieldNaziv" pref="260" max="32767" attributes="0"/>
+                          <Component id="jSpinnerDatum" max="32767" attributes="0"/>
+                          <Component id="jComboBoxMesto" min="-2" pref="260" max="32767" attributes="0"/>
+                          <Component id="jComboBoxAnsambl" min="-2" pref="260" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                   <Group type="102" alignment="1" attributes="0">
                       <EmptySpace max="32767" attributes="0"/>
-                      <Component id="btnDodaj" min="-2" max="-2" attributes="0"/>
+                      <Component id="jButtonDodaj" min="-2" max="-2" attributes="0"/>
                       <EmptySpace type="related" max="-2" attributes="0"/>
-                      <Component id="btnAzuriraj" min="-2" max="-2" attributes="0"/>
+                      <Component id="jButtonAzuriraj" min="-2" max="-2" attributes="0"/>
                   </Group>
               </Group>
               <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
@@ -57,28 +57,28 @@
           <Group type="102" alignment="0" attributes="0">
               <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="lblNaziv" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="txtNaziv" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jLabelNaziv" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jTextFieldNaziv" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="lblDatum" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="spnDatum" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jLabelDatum" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jSpinnerDatum" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="lblMesto" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="cmbMesto" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jLabelMesto" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jComboBoxMesto" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="lblAnsambl" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="cmbAnsambl" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jLabelAnsambl" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jComboBoxAnsambl" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace max="-2" pref="18" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="btnDodaj" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="btnAzuriraj" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jButtonDodaj" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jButtonAzuriraj" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
           </Group>
@@ -86,40 +86,40 @@
     </DimensionLayout>
   </Layout>
   <SubComponents>
-    <Component class="javax.swing.JLabel" name="lblNaziv">
+    <Component class="javax.swing.JLabel" name="jLabelNaziv">
       <Properties>
         <Property name="text" type="java.lang.String" value="Naziv:"/>
       </Properties>
     </Component>
-    <Component class="javax.swing.JLabel" name="lblDatum">
+    <Component class="javax.swing.JLabel" name="jLabelDatum">
       <Properties>
         <Property name="text" type="java.lang.String" value="Datum:"/>
       </Properties>
     </Component>
-    <Component class="javax.swing.JLabel" name="lblMesto">
+    <Component class="javax.swing.JLabel" name="jLabelMesto">
       <Properties>
         <Property name="text" type="java.lang.String" value="Mesto:"/>
       </Properties>
     </Component>
-    <Component class="javax.swing.JLabel" name="lblAnsambl">
+    <Component class="javax.swing.JLabel" name="jLabelAnsambl">
       <Properties>
         <Property name="text" type="java.lang.String" value="Ansambl:"/>
       </Properties>
     </Component>
-    <Component class="javax.swing.JTextField" name="txtNaziv">
+    <Component class="javax.swing.JTextField" name="jTextFieldNaziv">
     </Component>
-    <Component class="javax.swing.JSpinner" name="spnDatum">
+    <Component class="javax.swing.JSpinner" name="jSpinnerDatum">
     </Component>
-    <Component class="javax.swing.JComboBox" name="cmbMesto">
+    <Component class="javax.swing.JComboBox" name="jComboBoxMesto">
     </Component>
-    <Component class="javax.swing.JComboBox" name="cmbAnsambl">
+    <Component class="javax.swing.JComboBox" name="jComboBoxAnsambl">
     </Component>
-    <Component class="javax.swing.JButton" name="btnDodaj">
+    <Component class="javax.swing.JButton" name="jButtonDodaj">
       <Properties>
         <Property name="text" type="java.lang.String" value="DODAJ"/>
       </Properties>
     </Component>
-    <Component class="javax.swing.JButton" name="btnAzuriraj">
+    <Component class="javax.swing.JButton" name="jButtonAzuriraj">
       <Properties>
         <Property name="text" type="java.lang.String" value="AŽURIRAJ"/>
       </Properties>

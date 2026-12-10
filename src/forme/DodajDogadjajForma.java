@@ -2,49 +2,62 @@ package forme;
 
 import domen.Ansambl;
 import domen.Mesto;
+import java.awt.Dialog;
+import java.awt.Frame;
 import java.awt.event.ActionListener;
 import java.util.Calendar;
 import java.util.Date;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
 
-public class DodajDogadjajForma extends JFrame {
+public class DodajDogadjajForma extends javax.swing.JDialog {
 
-    public DodajDogadjajForma() {
+    public DodajDogadjajForma(java.awt.Dialog parent, boolean modal) {
+        super(parent, modal);
         initComponents();
-        spnDatum.setModel(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
-        spnDatum.setEditor(new JSpinner.DateEditor(spnDatum, "yyyy-MM-dd"));
-        setLocationRelativeTo(null);
+        inicijalizujDatum();
+        setLocationRelativeTo(parent);
+    }
+
+    public DodajDogadjajForma(Frame parent, boolean modal) {
+        super(parent, modal);
+        initComponents();
+        inicijalizujDatum();
+        setLocationRelativeTo(parent);
+    }
+
+    private void inicijalizujDatum() {
+        jSpinnerDatum.setModel(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
+        jSpinnerDatum.setEditor(new JSpinner.DateEditor(jSpinnerDatum, "yyyy-MM-dd"));
     }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        lblNaziv = new javax.swing.JLabel();
-        lblDatum = new javax.swing.JLabel();
-        lblMesto = new javax.swing.JLabel();
-        lblAnsambl = new javax.swing.JLabel();
-        txtNaziv = new javax.swing.JTextField();
-        spnDatum = new javax.swing.JSpinner();
-        cmbMesto = new javax.swing.JComboBox();
-        cmbAnsambl = new javax.swing.JComboBox();
-        btnDodaj = new javax.swing.JButton();
-        btnAzuriraj = new javax.swing.JButton();
+        jLabelNaziv = new javax.swing.JLabel();
+        jLabelDatum = new javax.swing.JLabel();
+        jLabelMesto = new javax.swing.JLabel();
+        jLabelAnsambl = new javax.swing.JLabel();
+        jTextFieldNaziv = new javax.swing.JTextField();
+        jSpinnerDatum = new javax.swing.JSpinner();
+        jComboBoxMesto = new javax.swing.JComboBox<>();
+        jComboBoxAnsambl = new javax.swing.JComboBox<>();
+        jButtonDodaj = new javax.swing.JButton();
+        jButtonAzuriraj = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Događaj");
 
-        lblNaziv.setText("Naziv:");
-        lblDatum.setText("Datum:");
-        lblMesto.setText("Mesto:");
-        lblAnsambl.setText("Ansambl:");
-        btnDodaj.setText("DODAJ");
-        btnAzuriraj.setText("AŽURIRAJ");
+        jLabelNaziv.setText("Naziv:");
+        jLabelDatum.setText("Datum:");
+        jLabelMesto.setText("Mesto:");
+        jLabelAnsambl.setText("Ansambl:");
+        jButtonDodaj.setText("DODAJ");
+        jButtonAzuriraj.setText("AŽURIRAJ");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -55,21 +68,21 @@ public class DodajDogadjajForma extends JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblNaziv)
-                            .addComponent(lblDatum)
-                            .addComponent(lblMesto)
-                            .addComponent(lblAnsambl))
+                            .addComponent(jLabelNaziv)
+                            .addComponent(jLabelDatum)
+                            .addComponent(jLabelMesto)
+                            .addComponent(jLabelAnsambl))
                         .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtNaziv, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
-                            .addComponent(spnDatum)
-                            .addComponent(cmbMesto, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(cmbAnsambl, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addComponent(jTextFieldNaziv, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                            .addComponent(jSpinnerDatum)
+                            .addComponent(jComboBoxMesto, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jComboBoxAnsambl, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnDodaj)
+                        .addComponent(jButtonDodaj)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnAzuriraj)))
+                        .addComponent(jButtonAzuriraj)))
                 .addGap(18, 18, 18))
         );
         layout.setVerticalGroup(
@@ -77,24 +90,24 @@ public class DodajDogadjajForma extends JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblNaziv)
-                    .addComponent(txtNaziv, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabelNaziv)
+                    .addComponent(jTextFieldNaziv, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblDatum)
-                    .addComponent(spnDatum, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabelDatum)
+                    .addComponent(jSpinnerDatum, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblMesto)
-                    .addComponent(cmbMesto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabelMesto)
+                    .addComponent(jComboBoxMesto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblAnsambl)
-                    .addComponent(cmbAnsambl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabelAnsambl)
+                    .addComponent(jComboBoxAnsambl, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnDodaj)
-                    .addComponent(btnAzuriraj))
+                    .addComponent(jButtonDodaj)
+                    .addComponent(jButtonAzuriraj))
                 .addGap(18, 18, 18))
         );
 
@@ -102,47 +115,47 @@ public class DodajDogadjajForma extends JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     public void addDodajActionListener(ActionListener listener) {
-        btnDodaj.addActionListener(listener);
+        jButtonDodaj.addActionListener(listener);
     }
 
     public void addAzurirajActionListener(ActionListener listener) {
-        btnAzuriraj.addActionListener(listener);
+        jButtonAzuriraj.addActionListener(listener);
     }
 
-    public JTextField getTxtNaziv() {
-        return txtNaziv;
+    public JTextField getjTextFieldNaziv() {
+        return jTextFieldNaziv;
     }
 
-    public JSpinner getSpnDatum() {
-        return spnDatum;
+    public JSpinner getjSpinnerDatum() {
+        return jSpinnerDatum;
     }
 
-    public JComboBox getCmbMesto() {
-        return cmbMesto;
+    public JComboBox<Mesto> getjComboBoxMesto() {
+        return jComboBoxMesto;
     }
 
-    public JComboBox getCmbAnsambl() {
-        return cmbAnsambl;
+    public JComboBox<Ansambl> getjComboBoxAnsambl() {
+        return jComboBoxAnsambl;
     }
 
-    public JButton getBtnDodaj() {
-        return btnDodaj;
+    public JButton getjButtonDodaj() {
+        return jButtonDodaj;
     }
 
-    public JButton getBtnAzuriraj() {
-        return btnAzuriraj;
+    public JButton getjButtonAzuriraj() {
+        return jButtonAzuriraj;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnAzuriraj;
-    private javax.swing.JButton btnDodaj;
-    private javax.swing.JComboBox cmbAnsambl;
-    private javax.swing.JComboBox cmbMesto;
-    private javax.swing.JLabel lblAnsambl;
-    private javax.swing.JLabel lblDatum;
-    private javax.swing.JLabel lblMesto;
-    private javax.swing.JLabel lblNaziv;
-    private javax.swing.JSpinner spnDatum;
-    private javax.swing.JTextField txtNaziv;
+    private javax.swing.JButton jButtonAzuriraj;
+    private javax.swing.JButton jButtonDodaj;
+    private javax.swing.JComboBox<domen.Ansambl> jComboBoxAnsambl;
+    private javax.swing.JComboBox<domen.Mesto> jComboBoxMesto;
+    private javax.swing.JLabel jLabelAnsambl;
+    private javax.swing.JLabel jLabelDatum;
+    private javax.swing.JLabel jLabelMesto;
+    private javax.swing.JLabel jLabelNaziv;
+    private javax.swing.JSpinner jSpinnerDatum;
+    private javax.swing.JTextField jTextFieldNaziv;
     // End of variables declaration//GEN-END:variables
 }

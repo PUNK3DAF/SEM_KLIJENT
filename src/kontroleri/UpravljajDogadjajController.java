@@ -92,7 +92,7 @@ public class UpravljajDogadjajController {
     }
 
     private void otvoriFormuDogadjaja(FormaMod mod, Dogadjaj dogadjaj) {
-        DodajDogadjajForma formaDogadjaja = new DodajDogadjajForma();
+        DodajDogadjajForma formaDogadjaja = new DodajDogadjajForma(forma, true);
         DodajDogadjajController controller = new DodajDogadjajController(formaDogadjaja, this::loadDogadjaje);
         controller.otvoriFormu(mod, dogadjaj);
     }

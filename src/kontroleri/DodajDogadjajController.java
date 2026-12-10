@@ -46,21 +46,21 @@ public class DodajDogadjajController {
             }
 
             for (Mesto mesto : mesta) {
-                forma.getCmbMesto().addItem(mesto);
+                forma.getjComboBoxMesto().addItem(mesto);
             }
             for (Ansambl ansambl : ansambli) {
-                forma.getCmbAnsambl().addItem(ansambl);
+                forma.getjComboBoxAnsambl().addItem(ansambl);
             }
 
             if (mod == FormaMod.DODAJ) {
                 forma.setTitle("Dodaj događaj");
-                forma.getBtnDodaj().setVisible(true);
-                forma.getBtnAzuriraj().setVisible(false);
+                forma.getjButtonDodaj().setVisible(true);
+                forma.getjButtonAzuriraj().setVisible(false);
             } else {
                 original = dogadjaj;
                 forma.setTitle("Izmeni događaj");
-                forma.getBtnDodaj().setVisible(false);
-                forma.getBtnAzuriraj().setVisible(true);
+                forma.getjButtonDodaj().setVisible(false);
+                forma.getjButtonAzuriraj().setVisible(true);
                 popuniFormu(dogadjaj);
             }
 
@@ -73,12 +73,12 @@ public class DodajDogadjajController {
     }
 
     private void popuniFormu(Dogadjaj dogadjaj) {
-        forma.getTxtNaziv().setText(dogadjaj.getNaziv() == null ? "" : dogadjaj.getNaziv());
+        forma.getjTextFieldNaziv().setText(dogadjaj.getNaziv() == null ? "" : dogadjaj.getNaziv());
         if (dogadjaj.getDatum() != null) {
-            forma.getSpnDatum().setValue(java.sql.Date.valueOf(dogadjaj.getDatum()));
+            forma.getjSpinnerDatum().setValue(java.sql.Date.valueOf(dogadjaj.getDatum()));
         }
-        izaberiPoId(forma.getCmbMesto(), dogadjaj.getMesto() == null ? -1 : dogadjaj.getMesto().getMestoID());
-        izaberiPoId(forma.getCmbAnsambl(), dogadjaj.getAnsambl() == null ? -1 : dogadjaj.getAnsambl().getAnsamblID());
+        izaberiPoId(forma.getjComboBoxMesto(), dogadjaj.getMesto() == null ? -1 : dogadjaj.getMesto().getMestoID());
+        izaberiPoId(forma.getjComboBoxAnsambl(), dogadjaj.getAnsambl() == null ? -1 : dogadjaj.getAnsambl().getAnsamblID());
     }
 
     private <T> void izaberiPoId(JComboBox<T> combo, int id) {
@@ -96,20 +96,20 @@ public class DodajDogadjajController {
     }
 
     private void sacuvaj(boolean izmena) {
-        String naziv = forma.getTxtNaziv().getText().trim();
+        String naziv = forma.getjTextFieldNaziv().getText().trim();
         if (naziv.isEmpty()) {
             UIHelper.showOperationError(forma, porukaOperacije(izmena), "Naziv događaja je obavezan");
             return;
         }
 
-        Mesto mesto = (Mesto) forma.getCmbMesto().getSelectedItem();
-        Ansambl ansambl = (Ansambl) forma.getCmbAnsambl().getSelectedItem();
+        Mesto mesto = (Mesto) forma.getjComboBoxMesto().getSelectedItem();
+        Ansambl ansambl = (Ansambl) forma.getjComboBoxAnsambl().getSelectedItem();
         if (mesto == null || ansambl == null) {
             UIHelper.showOperationError(forma, porukaOperacije(izmena), "Izaberite mesto i ansambl");
             return;
         }
 
-        Date izabraniDatum = (Date) forma.getSpnDatum().getValue();
+        Date izabraniDatum = (Date) forma.getjSpinnerDatum().getValue();
         LocalDate datum = Instant.ofEpochMilli(izabraniDatum.getTime())
             .atZone(ZoneId.systemDefault()).toLocalDate();
         Dogadjaj dogadjaj = izmena ? original : new Dogadjaj();
