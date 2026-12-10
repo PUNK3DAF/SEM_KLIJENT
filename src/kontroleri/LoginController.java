@@ -3,6 +3,7 @@ package kontroleri;
 import domen.Administrator;
 import forme.LoginForma;
 import forme.UIHelper;
+import javax.swing.SwingWorker;
 
 public class LoginController {
 
@@ -21,17 +22,33 @@ public class LoginController {
         String user = lf.getjTextFieldUsername().getText().trim();
         String pass = String.valueOf(lf.getjPasswordField1().getPassword());
 
-        komunikacija.Komunikacija.getInstanca().konekcija();
-        Administrator a = komunikacija.Komunikacija.getInstanca().login(user, pass);
+        lf.getjButtonLogin().setEnabled(false);
+        new SwingWorker<Administrator, Void>() {
+            @Override
+            protected Administrator doInBackground() {
+                komunikacija.Komunikacija.getInstanca().konekcija();
+                return komunikacija.Komunikacija.getInstanca().login(user, pass);
+            }
 
-        if (a == null) {
-            UIHelper.showOperationError(lf, "Sistem ne može da pronađe administratora", "Pogrešni kredencijali za prijavu");
-        } else {
-            coordinator.Coordinator.getInstanca().setAdmin(a);
-            UIHelper.showInfo(lf, "Uspešno ste se prijavili", "USPEH");
-            coordinator.Coordinator.getInstanca().otvoriGlavnuFormu();
-            lf.dispose();
-        }
+            @Override
+            protected void done() {
+                try {
+                    Administrator administrator = get();
+                    if (administrator == null) {
+                        UIHelper.showOperationError(lf, "Sistem ne može da pronađe administratora", "Pogrešni kredencijali za prijavu");
+                        return;
+                    }
+                    coordinator.Coordinator.getInstanca().setAdmin(administrator);
+                    UIHelper.showInfo(lf, "Uspešno ste se prijavili", "USPEH");
+                    coordinator.Coordinator.getInstanca().otvoriGlavnuFormu();
+                    lf.dispose();
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(lf, "Sistem ne može da se poveže sa serverom", ex);
+                } finally {
+                    lf.getjButtonLogin().setEnabled(true);
+                }
+            }
+        }.execute();
     }
 
     public void otvoriFormu() {

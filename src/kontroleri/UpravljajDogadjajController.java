@@ -15,6 +15,7 @@ import java.awt.event.ActionListener;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.SwingWorker;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import komunikacija.Komunikacija;
@@ -26,6 +27,7 @@ import komunikacija.Komunikacija;
 public class UpravljajDogadjajController {
 
     private PrikazDogadjajForma forma;
+    private boolean ucitavanjeDogadjaja;
 
     public UpravljajDogadjajController(PrikazDogadjajForma forma) {
         this.forma = forma;
@@ -55,14 +57,39 @@ public class UpravljajDogadjajController {
     }
 
     public void loadDogadjaje() {
-        try {
-            List<Dogadjaj> dogadjaji = Komunikacija.getInstanca().ucitajDogadjaje();
-            DogadjajTableModel model = new DogadjajTableModel(dogadjaji);
-            forma.getTblDogadjaji().setModel(model);
-            adjustDogadjajiTableColumns(forma.getTblDogadjaji());
-        } catch (Exception e) {
-            UIHelper.showOperationError(forma, "Sistem ne može da učita događaje", e);
+        if (ucitavanjeDogadjaja) {
+            return;
         }
+        ucitavanjeDogadjaja = true;
+        postaviAkcijeOmogucene(false);
+
+        new SwingWorker<List<Dogadjaj>, Void>() {
+            @Override
+            protected List<Dogadjaj> doInBackground() {
+                return Komunikacija.getInstanca().ucitajDogadjaje();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    List<Dogadjaj> dogadjaji = get();
+                    DogadjajTableModel model = new DogadjajTableModel(dogadjaji);
+                    forma.getTblDogadjaji().setModel(model);
+                    adjustDogadjajiTableColumns(forma.getTblDogadjaji());
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da učita događaje", ex);
+                } finally {
+                    ucitavanjeDogadjaja = false;
+                    postaviAkcijeOmogucene(true);
+                }
+            }
+        }.execute();
+    }
+
+    private void postaviAkcijeOmogucene(boolean omogucene) {
+        forma.getBtnDodaj().setEnabled(omogucene);
+        forma.getBtnIzmeni().setEnabled(omogucene);
+        forma.getBtnObrisi().setEnabled(omogucene);
     }
 
     private void addDogadjaj() {
@@ -79,16 +106,29 @@ public class UpravljajDogadjajController {
         int modelRow = forma.getTblDogadjaji().convertRowIndexToModel(selectedRow);
         Dogadjaj izabraniDogadjaj = ((DogadjajTableModel) forma.getTblDogadjaji().getModel())
                 .getDogadjajAt(modelRow);
-        try {
-            Dogadjaj dogadjaj = Komunikacija.getInstanca().ucitajDogadjaj(izabraniDogadjaj.getDogadjajID());
-            if (dogadjaj == null) {
-                UIHelper.showOperationError(forma, "Sistem ne može da učita događaj", "Događaj više ne postoji");
-                return;
+        postaviAkcijeOmogucene(false);
+        new SwingWorker<Dogadjaj, Void>() {
+            @Override
+            protected Dogadjaj doInBackground() throws Exception {
+                return Komunikacija.getInstanca().ucitajDogadjaj(izabraniDogadjaj.getDogadjajID());
             }
-            otvoriFormuDogadjaja(FormaMod.IZMENI, dogadjaj);
-        } catch (Exception ex) {
-            UIHelper.showOperationError(forma, "Sistem ne može da učita događaj", ex);
-        }
+
+            @Override
+            protected void done() {
+                try {
+                    Dogadjaj dogadjaj = get();
+                    if (dogadjaj == null) {
+                        UIHelper.showOperationError(forma, "Sistem ne može da učita događaj", "Događaj više ne postoji");
+                        return;
+                    }
+                    otvoriFormuDogadjaja(FormaMod.IZMENI, dogadjaj);
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da učita događaj", ex);
+                } finally {
+                    postaviAkcijeOmogucene(true);
+                }
+            }
+        }.execute();
     }
 
     private void otvoriFormuDogadjaja(FormaMod mod, Dogadjaj dogadjaj) {
@@ -114,14 +154,26 @@ public class UpravljajDogadjajController {
                 JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
+            postaviAkcijeOmogucene(false);
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() throws Exception {
+                    Komunikacija.getInstanca().obrisiDogadjaj(dogadjaj);
+                    return null;
+                }
 
-            try {
-                Komunikacija.getInstanca().obrisiDogadjaj(dogadjaj);
-                loadDogadjaje();
-                UIHelper.showInfo(forma, "Sistem je obrisao događaj", "Uspeh");
-            } catch (Exception ex) {
-                UIHelper.showOperationError(forma, "Sistem ne može da obriše događaj", ex);
-            }
+                @Override
+                protected void done() {
+                    try {
+                        get();
+                        UIHelper.showInfo(forma, "Sistem je obrisao događaj", "Uspeh");
+                        loadDogadjaje();
+                    } catch (Exception ex) {
+                        postaviAkcijeOmogucene(true);
+                        UIHelper.showOperationError(forma, "Sistem ne može da obriše događaj", ex);
+                    }
+                }
+            }.execute();
         }
     }
 

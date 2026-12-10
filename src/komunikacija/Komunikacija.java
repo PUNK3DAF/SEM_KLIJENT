@@ -27,14 +27,14 @@ public class Komunikacija {
     private Komunikacija() {
     }
 
-    public static Komunikacija getInstanca() {
+    public static synchronized Komunikacija getInstanca() {
         if (instanca == null) {
             instanca = new Komunikacija();
         }
         return instanca;
     }
 
-    public void konekcija() {
+    public synchronized void konekcija() {
         try {
             soket = new Socket("localhost", 9000);
             posiljalac = new Posiljalac(soket);
@@ -44,7 +44,7 @@ public class Komunikacija {
         }
     }
 
-    public Administrator login(String user, String pass) {
+    public synchronized Administrator login(String user, String pass) {
         Administrator a = new Administrator();
         a.setAdminUsername(user);
         a.setAdminPassword(pass);
@@ -59,14 +59,14 @@ public class Komunikacija {
         return (Administrator) odg.getOdgovor();
     }
 
-    public List<Ansambl> ucitajAnsamble() {
+    public synchronized List<Ansambl> ucitajAnsamble() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_ANSAMBLE, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
         return (List<Ansambl>) odg.getOdgovor();
     }
 
-    public Ansambl ucitajAnsambl(int ansamblId) throws Exception {
+    public synchronized Ansambl ucitajAnsambl(int ansamblId) throws Exception {
         Zahtev z = new Zahtev();
         z.setOperacija(Operacije.UCITAJ_ANSAMBL);
         Ansambl probe = new Ansambl();
@@ -81,7 +81,7 @@ public class Komunikacija {
         return (Ansambl) o.getOdgovor();
     }
 
-    public void obrisiAnsambl(Ansambl a) throws Exception {
+    public synchronized void obrisiAnsambl(Ansambl a) throws Exception {
         Zahtev z = new Zahtev(Operacije.OBRISI_ANSAMBL, a);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -91,7 +91,7 @@ public class Komunikacija {
         }
     }
 
-    public void kreirajAnsambl(Ansambl a) throws Exception {
+    public synchronized void kreirajAnsambl(Ansambl a) throws Exception {
         Zahtev z = new Zahtev(Operacije.KREIRAJ_ANSAMBL, a);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -102,7 +102,7 @@ public class Komunikacija {
         coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
     }
 
-    public void izmenaAnsambla(Ansambl a) throws Exception {
+    public synchronized void izmenaAnsambla(Ansambl a) throws Exception {
         Zahtev z = new Zahtev(Operacije.IZMENA_ANSAMBLA, a);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -114,7 +114,7 @@ public class Komunikacija {
         coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
     }
 
-    public List<ClanDrustva> ucitajClanove() {
+    public synchronized List<ClanDrustva> ucitajClanove() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_CLANOVE, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -123,7 +123,7 @@ public class Komunikacija {
         return clanovi == null ? new ArrayList<>() : clanovi;
     }
 
-    public void obrisiClanaDrustva(ClanDrustva c) throws Exception {
+    public synchronized void obrisiClanaDrustva(ClanDrustva c) throws Exception {
         Zahtev z = new Zahtev(Operacije.OBRISI_CLANA_DRUSTVA, c);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -133,7 +133,7 @@ public class Komunikacija {
         }
     }
 
-    public void kreirajClanaDrustva(ClanDrustva c) throws Exception {
+    public synchronized void kreirajClanaDrustva(ClanDrustva c) throws Exception {
         Zahtev z = new Zahtev(Operacije.KREIRAJ_CLANA_DRUSTVA, c);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -143,7 +143,7 @@ public class Komunikacija {
         }
     }
 
-    public void izmeniClanaDrustva(ClanDrustva c) throws Exception {
+    public synchronized void izmeniClanaDrustva(ClanDrustva c) throws Exception {
         Zahtev z = new Zahtev(Operacije.IZMENI_CLANA_DRUSTVA, c);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -154,7 +154,7 @@ public class Komunikacija {
         coordinator.Coordinator.getInstanca().osveziClanFormu();
     }
 
-    public List<Ucesce> ucitajUcesca() {
+    public synchronized List<Ucesce> ucitajUcesca() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_UCESCA, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -167,7 +167,7 @@ public class Komunikacija {
         return lista == null ? new ArrayList<>() : lista;
     }
 
-    public void kreirajZanr(Zanr z) throws Exception {
+    public synchronized void kreirajZanr(Zanr z) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.KREIRAJ_ZANR, z);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -177,7 +177,7 @@ public class Komunikacija {
         }
     }
 
-    public List<Zanr> ucitajZanrove() {
+    public synchronized List<Zanr> ucitajZanrove() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_ZANROVE, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -186,7 +186,7 @@ public class Komunikacija {
         return zanrovi == null ? new ArrayList<>() : zanrovi;
     }
 
-    public void kreirajUlogu(Uloga u) throws Exception {
+    public synchronized void kreirajUlogu(Uloga u) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.KREIRAJ_ULOGU, u);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -196,7 +196,7 @@ public class Komunikacija {
         }
     }
 
-    public List<Uloga> ucitajUloge() {
+    public synchronized List<Uloga> ucitajUloge() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_ULOGE, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -205,7 +205,7 @@ public class Komunikacija {
         return uloge == null ? new ArrayList<>() : uloge;
     }
 
-    public void kreirajMesto(Mesto m) throws Exception {
+    public synchronized void kreirajMesto(Mesto m) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.KREIRAJ_MESTO, m);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -215,7 +215,7 @@ public class Komunikacija {
         }
     }
 
-    public List<Mesto> ucitajMesta() {
+    public synchronized List<Mesto> ucitajMesta() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_MESTA, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -224,7 +224,7 @@ public class Komunikacija {
         return mesta == null ? new ArrayList<>() : mesta;
     }
 
-    public void kreirajDogadjaj(Dogadjaj d) throws Exception {
+    public synchronized void kreirajDogadjaj(Dogadjaj d) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.KREIRAJ_DOGADJAJ, d);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -234,7 +234,7 @@ public class Komunikacija {
         }
     }
 
-    public List<Dogadjaj> ucitajDogadjaje() {
+    public synchronized List<Dogadjaj> ucitajDogadjaje() {
         Zahtev z = new Zahtev(Operacije.UCITAJ_DOGADJAJE, null);
         posiljalac.posalji(z);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -243,7 +243,7 @@ public class Komunikacija {
         return dogadjaji == null ? new ArrayList<>() : dogadjaji;
     }
 
-    public Dogadjaj ucitajDogadjaj(int dogadjajId) throws Exception {
+    public synchronized Dogadjaj ucitajDogadjaj(int dogadjajId) throws Exception {
         Dogadjaj probe = new Dogadjaj();
         probe.setDogadjajID(dogadjajId);
 
@@ -257,7 +257,7 @@ public class Komunikacija {
         return (Dogadjaj) odgovor.getOdgovor();
     }
 
-    public void izmeniDogadjaj(Dogadjaj d) throws Exception {
+    public synchronized void izmeniDogadjaj(Dogadjaj d) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.IZMENI_DOGADJAJ, d);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -267,7 +267,7 @@ public class Komunikacija {
         }
     }
 
-    public void obrisiDogadjaj(Dogadjaj d) throws Exception {
+    public synchronized void obrisiDogadjaj(Dogadjaj d) throws Exception {
         Zahtev zahtev = new Zahtev(Operacije.OBRISI_DOGADJAJ, d);
         posiljalac.posalji(zahtev);
         Odgovor odg = (Odgovor) primalac.primi();
@@ -277,7 +277,7 @@ public class Komunikacija {
         }
     }
 
-    public List<ClanDrustva> nadjiClanaDrustva(String vrednost) throws Exception {
+    public synchronized List<ClanDrustva> nadjiClanaDrustva(String vrednost) throws Exception {
         Zahtev z = new Zahtev();
         z.setOperacija(Operacije.NADJI_CLANA_DRUSTVA);
         z.setParametar(vrednost);
@@ -290,7 +290,7 @@ public class Komunikacija {
         return (List<ClanDrustva>) o.getOdgovor();
     }
 
-    public ClanDrustva ucitajClanaDrustva(int clanId) throws Exception {
+    public synchronized ClanDrustva ucitajClanaDrustva(int clanId) throws Exception {
         Zahtev z = new Zahtev();
         z.setOperacija(Operacije.UCITAJ_CLANA_DRUSTVA);
         ClanDrustva probe = new ClanDrustva();
@@ -305,7 +305,7 @@ public class Komunikacija {
         return (ClanDrustva) o.getOdgovor();
     }
 
-    public List<Ansambl> nadjiAnsambl(String vrednost) throws Exception {
+    public synchronized List<Ansambl> nadjiAnsambl(String vrednost) throws Exception {
         Zahtev z = new Zahtev();
         z.setOperacija(Operacije.NADJI_ANSAMBL);
         z.setParametar(vrednost);

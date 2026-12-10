@@ -4,9 +4,11 @@ import coordinator.Coordinator;
 import domen.ClanDrustva;
 import domen.Ucesce;
 import domen.Uloga;
+import forme.UIHelper;
 import forme.UpravljajClanovimaForma;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingWorker;
 
 public class UpravljajClanovimaController {
 
@@ -14,60 +16,22 @@ public class UpravljajClanovimaController {
     private List<ClanDrustva> preOdabrani;
     private List<Uloga> uloge;
 
+    private static class PocetniPodaci {
+        private final List<ClanDrustva> clanovi;
+        private final List<Uloga> uloge;
+
+        private PocetniPodaci(List<ClanDrustva> clanovi, List<Uloga> uloge) {
+            this.clanovi = clanovi;
+            this.uloge = uloge;
+        }
+    }
+
     public UpravljajClanovimaController(UpravljajClanovimaForma dlg) {
         this.dlg = dlg;
         init();
     }
 
     private void init() {
-        List<ClanDrustva> all = new ArrayList<>();
-        uloge = new ArrayList<>();
-        try {
-            all = komunikacija.Komunikacija.getInstanca().ucitajClanove();
-            uloge = komunikacija.Komunikacija.getInstanca().ucitajUloge();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-
-        preOdabrani = new ArrayList<>();
-        Object selObj = Coordinator.getInstanca().vratiParam("izabraniClanovi");
-        if (selObj instanceof List) {
-            List<?> tmp = (List<?>) selObj;
-            for (Object o : tmp) {
-                if (o instanceof ClanDrustva) {
-                    preOdabrani.add((ClanDrustva) o);
-                }
-            }
-        } else {
-            Object a = Coordinator.getInstanca().vratiParam("Ansambl");
-            if (a != null && a instanceof domen.Ansambl) {
-                domen.Ansambl ans = (domen.Ansambl) a;
-                if (ans.getUcesca() != null) {
-                    for (Ucesce u : ans.getUcesca()) {
-                        if (u.getClan() != null) {
-                            preOdabrani.add(u.getClan());
-                        }
-                    }
-                }
-            }
-        }
-
-        List<ClanDrustva> available = new ArrayList<>();
-        for (ClanDrustva c : all) {
-            boolean found = false;
-            for (ClanDrustva sel : preOdabrani) {
-                if (sel.getClanID() == c.getClanID()) {
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) {
-                available.add(c);
-            }
-        }
-        dlg.setDostupni(available);
-        dlg.setOdabrani(preOdabrani);
-
         dlg.getjButtonDodaj().addActionListener(e -> moveSelected(dlg.getjListDostupni(), dlg.getjListOdabrani()));
         dlg.getjButtonObrisi().addActionListener(e -> moveSelected(dlg.getjListOdabrani(), dlg.getjListDostupni()));
         dlg.getjButtonSacuvaj().addActionListener(e -> handleSacuvaj());
@@ -148,6 +112,74 @@ public class UpravljajClanovimaController {
 
     public void open() {
         dlg.setLocationRelativeTo(null);
+        postaviAkcijeOmogucene(false);
+        new SwingWorker<PocetniPodaci, Void>() {
+            @Override
+            protected PocetniPodaci doInBackground() {
+                List<ClanDrustva> all = komunikacija.Komunikacija.getInstanca().ucitajClanove();
+                List<Uloga> dostupneUloge = komunikacija.Komunikacija.getInstanca().ucitajUloge();
+                return new PocetniPodaci(all, dostupneUloge);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    PocetniPodaci podaci = get();
+                    uloge = podaci.uloge == null ? new ArrayList<>() : podaci.uloge;
+                    postaviListe(podaci.clanovi == null ? new ArrayList<>() : podaci.clanovi);
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(dlg, "Sistem ne može da učita članove i uloge", ex);
+                } finally {
+                    postaviAkcijeOmogucene(true);
+                }
+            }
+        }.execute();
         dlg.setVisible(true);
+    }
+
+    private void postaviListe(List<ClanDrustva> sviClanovi) {
+        preOdabrani = new ArrayList<>();
+        Object selObj = Coordinator.getInstanca().vratiParam("izabraniClanovi");
+        if (selObj instanceof List) {
+            for (Object obj : (List<?>) selObj) {
+                if (obj instanceof ClanDrustva) {
+                    preOdabrani.add((ClanDrustva) obj);
+                }
+            }
+        } else {
+            Object ansamblObj = Coordinator.getInstanca().vratiParam("Ansambl");
+            if (ansamblObj instanceof domen.Ansambl) {
+                domen.Ansambl ansambl = (domen.Ansambl) ansamblObj;
+                if (ansambl.getUcesca() != null) {
+                    for (Ucesce ucesce : ansambl.getUcesca()) {
+                        if (ucesce.getClan() != null) {
+                            preOdabrani.add(ucesce.getClan());
+                        }
+                    }
+                }
+            }
+        }
+
+        List<ClanDrustva> dostupni = new ArrayList<>();
+        for (ClanDrustva clan : sviClanovi) {
+            boolean izabran = false;
+            for (ClanDrustva postojeci : preOdabrani) {
+                if (postojeci.getClanID() == clan.getClanID()) {
+                    izabran = true;
+                    break;
+                }
+            }
+            if (!izabran) {
+                dostupni.add(clan);
+            }
+        }
+        dlg.setDostupni(dostupni);
+        dlg.setOdabrani(preOdabrani);
+    }
+
+    private void postaviAkcijeOmogucene(boolean omogucene) {
+        dlg.getjButtonDodaj().setEnabled(omogucene);
+        dlg.getjButtonObrisi().setEnabled(omogucene);
+        dlg.getjButtonSacuvaj().setEnabled(omogucene);
     }
 }

@@ -12,6 +12,8 @@ import forme.UpravljajClanovimaForma;
 import komunikacija.Konstante;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import javax.swing.SwingWorker;
 
 public class DodajAnsamblController {
 
@@ -36,32 +38,36 @@ public class DodajAnsamblController {
             return;
         }
 
-        Zanr zanr = selektujZanr();
-        if (zanr == null) {
-            return;
-        }
+        daf.getjButtonDodaj().setEnabled(false);
+        ucitajZanroveIzPozadine(null, Konstante.ERROR_CREATE_ENSEMBLE, zanr -> {
+            if (zanr == null) {
+                daf.getjButtonDodaj().setEnabled(true);
+                return;
+            }
+            domen.Administrator admin = coordinator.Coordinator.getInstanca().getAdmin();
+            Ansambl a = new Ansambl();
+            a.setAnsamblID(-1);
+            a.setImeAnsambla(ime);
+            a.setOpisAnsambla(opis);
+            a.setAdmin(admin);
+            a.setZanr(zanr);
 
-        domen.Administrator admin = coordinator.Coordinator.getInstanca().getAdmin();
-        Ansambl a = new Ansambl();
-        a.setAnsamblID(-1);
-        a.setImeAnsambla(ime);
-        a.setOpisAnsambla(opis);
-        a.setAdmin(admin);
-        a.setZanr(zanr);
+            List<Ucesce> ucesca = getUcescaFromCoordinator();
+            if (ucesca != null) {
+                a.setUcesca(ucesca);
+            }
 
-        List<Ucesce> ucesca = getUcescaFromCoordinator();
-        if (ucesca != null) {
-            a.setUcesca(ucesca);
-        }
-
-        try {
-            komunikacija.Komunikacija.getInstanca().kreirajAnsambl(a);
-            UIHelper.showInfo(daf, Konstante.ENSEMBLE_CREATED);
-            daf.dispose();
-            coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(daf, Konstante.ERROR_CREATE_ENSEMBLE, ex);
-        }
+            try {
+                komunikacija.Komunikacija.getInstanca().kreirajAnsambl(a);
+                UIHelper.showInfo(daf, Konstante.ENSEMBLE_CREATED);
+                daf.dispose();
+                coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
+            } catch (Exception ex) {
+                UIHelper.showOperationError(daf, Konstante.ERROR_CREATE_ENSEMBLE, ex);
+            } finally {
+                daf.getjButtonDodaj().setEnabled(true);
+            }
+        });
     }
 
     private void handleAzuriraj() {
@@ -78,28 +84,32 @@ public class DodajAnsamblController {
             return;
         }
 
-        Zanr zanr = selektujZanr(original.getZanr());
-        if (zanr == null) {
-            return;
-        }
+        daf.getjButtonAzuriraj().setEnabled(false);
+        ucitajZanroveIzPozadine(original.getZanr(), Konstante.ERROR_SAVE_ENSEMBLE, zanr -> {
+            if (zanr == null) {
+                daf.getjButtonAzuriraj().setEnabled(true);
+                return;
+            }
+            original.setImeAnsambla(ime);
+            original.setOpisAnsambla(opis);
+            original.setZanr(zanr);
 
-        original.setImeAnsambla(ime);
-        original.setOpisAnsambla(opis);
-        original.setZanr(zanr);
+            List<Ucesce> ucesca = getUcescaFromCoordinator();
+            original.setUcesca(ucesca);
 
-        List<Ucesce> ucesca = getUcescaFromCoordinator();
-        original.setUcesca(ucesca);
-
-        try {
-            komunikacija.Komunikacija.getInstanca().izmenaAnsambla(original);
-            UIHelper.showInfo(daf, Konstante.ENSEMBLE_SAVED);
-            daf.dispose();
-            coordinator.Coordinator.getInstanca().osveziFormu();
-            coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(daf, Konstante.ERROR_SAVE_ENSEMBLE, ex);
-            osveziFormuSaServera(original);
-        }
+            try {
+                komunikacija.Komunikacija.getInstanca().izmenaAnsambla(original);
+                UIHelper.showInfo(daf, Konstante.ENSEMBLE_SAVED);
+                daf.dispose();
+                coordinator.Coordinator.getInstanca().osveziFormu();
+                coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
+            } catch (Exception ex) {
+                UIHelper.showOperationError(daf, Konstante.ERROR_SAVE_ENSEMBLE, ex);
+                osveziFormuSaServera(original);
+            } finally {
+                daf.getjButtonAzuriraj().setEnabled(true);
+            }
+        });
     }
 
     private boolean validateInput(String ime, String opis, String errorMessage) {
@@ -184,40 +194,42 @@ public class DodajAnsamblController {
         new UpravljajClanovimaController(dlg).open();
     }
 
-    private Zanr selektujZanr() {
-        return selektujZanr(null);
-    }
+    private void ucitajZanroveIzPozadine(Zanr defaultZanr, String errorMessage, Consumer<Zanr> onSelected) {
+        new SwingWorker<List<Zanr>, Void>() {
+            @Override
+            protected List<Zanr> doInBackground() {
+                return komunikacija.Komunikacija.getInstanca().ucitajZanrove();
+            }
 
-    private Zanr selektujZanr(Zanr defaultZanr) {
-        List<Zanr> zanrovi = new ArrayList<>();
-        try {
-            zanrovi = komunikacija.Komunikacija.getInstanca().ucitajZanrove();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(daf, "Sistem ne može da učita žanrove", ex);
-            return null;
-        }
+            @Override
+            protected void done() {
+                try {
+                    List<Zanr> zanrovi = get();
+                    if (zanrovi == null || zanrovi.isEmpty()) {
+                        UIHelper.showOperationError(daf, errorMessage, "Ne postoji nijedan žanr");
+                        onSelected.accept(null);
+                        return;
+                    }
 
-        if (zanrovi == null || zanrovi.isEmpty()) {
-            UIHelper.showOperationError(daf, "Sistem ne može da učita žanrove", "Ne postoji nijedan žanr");
-            return null;
-        }
-
-        Zanr selected = (defaultZanr != null) ? defaultZanr : zanrovi.get(0);
-        javax.swing.JComboBox<Zanr> combo = new javax.swing.JComboBox<>(zanrovi.toArray(new Zanr[0]));
-        combo.setSelectedItem(selected);
-
-        int res = javax.swing.JOptionPane.showConfirmDialog(
-                daf,
-                combo,
-                "Odaberite zanr za ansambl",
-                javax.swing.JOptionPane.OK_CANCEL_OPTION,
-                javax.swing.JOptionPane.PLAIN_MESSAGE
-        );
-
-        if (res == javax.swing.JOptionPane.OK_OPTION && combo.getSelectedItem() instanceof Zanr) {
-            return (Zanr) combo.getSelectedItem();
-        }
-        return null;
+                    javax.swing.JComboBox<Zanr> combo = new javax.swing.JComboBox<>(zanrovi.toArray(new Zanr[0]));
+                    combo.setSelectedItem(defaultZanr == null ? zanrovi.get(0) : defaultZanr);
+                    int result = javax.swing.JOptionPane.showConfirmDialog(
+                            daf,
+                            combo,
+                            "Odaberite žanr za ansambl",
+                            javax.swing.JOptionPane.OK_CANCEL_OPTION,
+                            javax.swing.JOptionPane.PLAIN_MESSAGE
+                    );
+                    Zanr selected = result == javax.swing.JOptionPane.OK_OPTION
+                            && combo.getSelectedItem() instanceof Zanr
+                            ? (Zanr) combo.getSelectedItem() : null;
+                    onSelected.accept(selected);
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(daf, errorMessage, ex);
+                    onSelected.accept(null);
+                }
+            }
+        }.execute();
     }
 
     public void otvoriFormu(FormaMod fm) {

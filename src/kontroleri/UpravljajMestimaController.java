@@ -12,6 +12,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 import komunikacija.Komunikacija;
 
 /**
@@ -36,13 +37,24 @@ public class UpravljajMestimaController {
     }
 
     public void loadMesta() {
-        try {
-            List<Mesto> mesta = Komunikacija.getInstanca().ucitajMesta();
-            MestoTableModel model = new MestoTableModel(mesta);
-            forma.getTblMesta().setModel(model);
-        } catch (Exception e) {
-            UIHelper.showOperationError(forma, "Sistem ne može da učita mesta", e);
-        }
+        forma.getBtnDodaj().setEnabled(false);
+        new SwingWorker<List<Mesto>, Void>() {
+            @Override
+            protected List<Mesto> doInBackground() {
+                return Komunikacija.getInstanca().ucitajMesta();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    forma.getTblMesta().setModel(new MestoTableModel(get()));
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da učita mesta", ex);
+                } finally {
+                    forma.getBtnDodaj().setEnabled(true);
+                }
+            }
+        }.execute();
     }
 
     private void addMesto() {

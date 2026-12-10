@@ -6,10 +6,12 @@ import forme.UIHelper;
 import forme.model.ModelTabeleAnsambl;
 import komunikacija.Konstante;
 import java.util.List;
+import javax.swing.SwingWorker;
 
 public class PrikazAnsambalaController {
 
     private final PrikazAnsambalaForma paf;
+    private boolean ucitavanjeAnsambala;
 
     public PrikazAnsambalaController(PrikazAnsambalaForma paf) {
         this.paf = paf;
@@ -144,18 +146,37 @@ public class PrikazAnsambalaController {
     }
 
     public void otvoriFormu() {
-        pripremiFormu();
         paf.setVisible(true);
+        pripremiFormu();
     }
 
     public void pripremiFormu() {
-        List<Ansambl> ansambli = komunikacija.Komunikacija.getInstanca().ucitajAnsamble();
-        if (ansambli == null) {
-            ansambli = new java.util.ArrayList<>();
+        if (ucitavanjeAnsambala) {
+            return;
         }
-        ModelTabeleAnsambl mta = new ModelTabeleAnsambl(ansambli);
-        paf.getjTableAnsambli().setModel(mta);
-        paf.srediSirinuKolona(paf.getjTableAnsambli());
+        ucitavanjeAnsambala = true;
+        new SwingWorker<List<Ansambl>, Void>() {
+            @Override
+            protected List<Ansambl> doInBackground() {
+                return komunikacija.Komunikacija.getInstanca().ucitajAnsamble();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    List<Ansambl> ansambli = get();
+                    if (ansambli == null) {
+                        ansambli = new java.util.ArrayList<>();
+                    }
+                    paf.getjTableAnsambli().setModel(new ModelTabeleAnsambl(ansambli));
+                    paf.srediSirinuKolona(paf.getjTableAnsambli());
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(paf, Konstante.ERROR_LOAD_ENSEMBLE, ex);
+                } finally {
+                    ucitavanjeAnsambala = false;
+                }
+            }
+        }.execute();
     }
 
     public void osveziFormu() {

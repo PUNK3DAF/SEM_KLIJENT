@@ -12,6 +12,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import javax.swing.JComboBox;
+import javax.swing.SwingWorker;
 import komunikacija.Komunikacija;
 
 public class DodajDogadjajController {
@@ -19,6 +20,16 @@ public class DodajDogadjajController {
     private final DodajDogadjajForma forma;
     private final Runnable osveziListu;
     private Dogadjaj original;
+
+    private static class PodaciZaFormu {
+        private final List<Mesto> mesta;
+        private final List<Ansambl> ansambli;
+
+        private PodaciZaFormu(List<Mesto> mesta, List<Ansambl> ansambli) {
+            this.mesta = mesta;
+            this.ansambli = ansambli;
+        }
+    }
 
     public DodajDogadjajController(DodajDogadjajForma forma, Runnable osveziListu) {
         this.forma = forma;
@@ -33,43 +44,56 @@ public class DodajDogadjajController {
             return;
         }
 
-        try {
-            List<Mesto> mesta = Komunikacija.getInstanca().ucitajMesta();
-            List<Ansambl> ansambli = Komunikacija.getInstanca().ucitajAnsamble();
-            if (mesta == null || mesta.isEmpty()) {
-                UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", "Nema dostupnih mesta");
-                return;
-            }
-            if (ansambli == null || ansambli.isEmpty()) {
-                UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", "Nema dostupnih ansambala");
-                return;
+        original = dogadjaj;
+        forma.setTitle(mod == FormaMod.DODAJ ? "Dodaj događaj" : "Izmeni događaj");
+        forma.getjButtonDodaj().setVisible(mod == FormaMod.DODAJ);
+        forma.getjButtonAzuriraj().setVisible(mod == FormaMod.IZMENI);
+        postaviKontroleOmogucene(false);
+
+        new SwingWorker<PodaciZaFormu, Void>() {
+            @Override
+            protected PodaciZaFormu doInBackground() {
+                List<Mesto> mesta = Komunikacija.getInstanca().ucitajMesta();
+                List<Ansambl> ansambli = Komunikacija.getInstanca().ucitajAnsamble();
+                return new PodaciZaFormu(mesta, ansambli);
             }
 
-            for (Mesto mesto : mesta) {
-                forma.getjComboBoxMesto().addItem(mesto);
-            }
-            for (Ansambl ansambl : ansambli) {
-                forma.getjComboBoxAnsambl().addItem(ansambl);
-            }
+            @Override
+            protected void done() {
+                try {
+                    PodaciZaFormu podaci = get();
+                    if (podaci.mesta == null || podaci.mesta.isEmpty()) {
+                        UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", "Nema dostupnih mesta");
+                        forma.dispose();
+                        return;
+                    }
+                    if (podaci.ansambli == null || podaci.ansambli.isEmpty()) {
+                        UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", "Nema dostupnih ansambala");
+                        forma.dispose();
+                        return;
+                    }
 
-            if (mod == FormaMod.DODAJ) {
-                forma.setTitle("Dodaj događaj");
-                forma.getjButtonDodaj().setVisible(true);
-                forma.getjButtonAzuriraj().setVisible(false);
-            } else {
-                original = dogadjaj;
-                forma.setTitle("Izmeni događaj");
-                forma.getjButtonDodaj().setVisible(false);
-                forma.getjButtonAzuriraj().setVisible(true);
-                popuniFormu(dogadjaj);
+                    for (Mesto mesto : podaci.mesta) {
+                        forma.getjComboBoxMesto().addItem(mesto);
+                    }
+                    for (Ansambl ansambl : podaci.ansambli) {
+                        forma.getjComboBoxAnsambl().addItem(ansambl);
+                    }
+                    if (mod == FormaMod.IZMENI) {
+                        popuniFormu(dogadjaj);
+                    }
+                    forma.pack();
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", ex);
+                    forma.dispose();
+                } finally {
+                    postaviKontroleOmogucene(true);
+                }
             }
+        }.execute();
 
-            forma.pack();
-            forma.setLocationRelativeTo(null);
-            forma.setVisible(true);
-        } catch (Exception ex) {
-            UIHelper.showOperationError(forma, "Sistem ne može da otvori događaj", ex);
-        }
+        forma.setLocationRelativeTo(forma.getOwner());
+        forma.setVisible(true);
     }
 
     private void popuniFormu(Dogadjaj dogadjaj) {
@@ -118,18 +142,40 @@ public class DodajDogadjajController {
         dogadjaj.setMesto(mesto);
         dogadjaj.setAnsambl(ansambl);
 
-        try {
-            if (izmena) {
-                Komunikacija.getInstanca().izmeniDogadjaj(dogadjaj);
-            } else {
-                Komunikacija.getInstanca().kreirajDogadjaj(dogadjaj);
+        postaviKontroleOmogucene(false);
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                if (izmena) {
+                    Komunikacija.getInstanca().izmeniDogadjaj(dogadjaj);
+                } else {
+                    Komunikacija.getInstanca().kreirajDogadjaj(dogadjaj);
+                }
+                return null;
             }
-            UIHelper.showInfo(forma, izmena ? "Sistem je zapamtio događaj" : "Sistem je kreirao događaj", "Uspeh");
-            forma.dispose();
-            osveziListu.run();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(forma, porukaOperacije(izmena), ex);
-        }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    UIHelper.showInfo(forma, izmena ? "Sistem je zapamtio događaj" : "Sistem je kreirao događaj", "Uspeh");
+                    forma.dispose();
+                    osveziListu.run();
+                } catch (Exception ex) {
+                    postaviKontroleOmogucene(true);
+                    UIHelper.showOperationError(forma, porukaOperacije(izmena), ex);
+                }
+            }
+        }.execute();
+    }
+
+    private void postaviKontroleOmogucene(boolean omogucene) {
+        forma.getjTextFieldNaziv().setEnabled(omogucene);
+        forma.getjSpinnerDatum().setEnabled(omogucene);
+        forma.getjComboBoxMesto().setEnabled(omogucene);
+        forma.getjComboBoxAnsambl().setEnabled(omogucene);
+        forma.getjButtonDodaj().setEnabled(omogucene);
+        forma.getjButtonAzuriraj().setEnabled(omogucene);
     }
 
     private String porukaOperacije(boolean izmena) {

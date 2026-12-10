@@ -6,6 +6,7 @@ import forme.UpravljajZanrovimaForma;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 
 public class UpravljajZanrovimaController {
 
@@ -17,20 +18,29 @@ public class UpravljajZanrovimaController {
     }
 
     private void init() {
-        ucitajZanrove();
-        
         forma.getjButtonDodaj().addActionListener(e -> handleDodaj());
         forma.getjButtonZatvori().addActionListener(e -> forma.dispose());
     }
 
     private void ucitajZanrove() {
-        List<Zanr> zanrovi = new ArrayList<>();
-        try {
-            zanrovi = komunikacija.Komunikacija.getInstanca().ucitajZanrove();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(forma, "Sistem ne može da učita žanrove", ex);
-        }
-        forma.setZanrovi(zanrovi);
+        forma.getjButtonDodaj().setEnabled(false);
+        new SwingWorker<List<Zanr>, Void>() {
+            @Override
+            protected List<Zanr> doInBackground() {
+                return komunikacija.Komunikacija.getInstanca().ucitajZanrove();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    forma.setZanrovi(get());
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da učita žanrove", ex);
+                } finally {
+                    forma.getjButtonDodaj().setEnabled(true);
+                }
+            }
+        }.execute();
     }
 
     private void handleDodaj() {
@@ -54,6 +64,7 @@ public class UpravljajZanrovimaController {
 
     public void open() {
         forma.setLocationRelativeTo(null);
+        ucitajZanrove();
         forma.setVisible(true);
     }
 }

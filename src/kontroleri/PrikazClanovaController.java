@@ -13,6 +13,17 @@ import javax.swing.table.TableColumnModel;
 public class PrikazClanovaController {
 
     private final PrikazClanovaForma pcf;
+    private boolean ucitavanjeClanova;
+
+    private static class PodaciClana {
+        private final ClanDrustva clan;
+        private final List<Ucesce> ucesca;
+
+        private PodaciClana(ClanDrustva clan, List<Ucesce> ucesca) {
+            this.clan = clan;
+            this.ucesca = ucesca;
+        }
+    }
 
     public PrikazClanovaController(PrikazClanovaForma pcf) {
         this.pcf = pcf;
@@ -49,10 +60,7 @@ public class PrikazClanovaController {
                     if (UIHelper.confirm(pcf, "Da li ste sigurni da želite da obrišete člana?") != 0) {
                         return;
                     }
-                    komunikacija.Komunikacija.getInstanca().obrisiClanaDrustva(full);
-                    UIHelper.showInfo(pcf, "Sistem je obrisao člana društva.");
-                    pripremiFormu();
-                    coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
+                    obrisiClanaUPozadini(full);
                 } catch (Exception ex) {
                     UIHelper.showOperationError(pcf, "Sistem ne može da obriše člana društva", ex);
                 }
@@ -120,16 +128,28 @@ public class PrikazClanovaController {
         }
         ModelTabeleClan mtc = (ModelTabeleClan) pcf.getjTableClanovi().getModel();
         ClanDrustva c = mtc.getLista().get(red);
-        try {
-            ClanDrustva full = komunikacija.Komunikacija.getInstanca().ucitajClanaDrustva(c.getClanID());
-            String info = format(full);
-            UIHelper.showInfo(pcf, info + "\n\nSistem je učitao člana društva.", "Detalji člana");
-        } catch (Exception ex) {
-            UIHelper.showOperationError(pcf, "Sistem ne može da učita člana društva", ex);
-        }
+        new SwingWorker<PodaciClana, Void>() {
+            @Override
+            protected PodaciClana doInBackground() throws Exception {
+                ClanDrustva clan = komunikacija.Komunikacija.getInstanca().ucitajClanaDrustva(c.getClanID());
+                List<Ucesce> ucesca = komunikacija.Komunikacija.getInstanca().ucitajUcesca();
+                return new PodaciClana(clan, ucesca);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    PodaciClana podaci = get();
+                    String info = format(podaci.clan, podaci.ucesca);
+                    UIHelper.showInfo(pcf, info + "\n\nSistem je učitao člana društva.", "Detalji člana");
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(pcf, "Sistem ne može da učita člana društva", ex);
+                }
+            }
+        }.execute();
     }
 
-    private String format(ClanDrustva c) {
+    private String format(ClanDrustva c, List<Ucesce> ucesca) {
         if (c == null) {
             return "Nema podataka o članu.";
         }
@@ -165,12 +185,11 @@ public class PrikazClanovaController {
             }
             sb.append("\n");
         }
-        sb.append("Ansambli: ").append(formatAnsambli(c.getClanID())).append("\n");
+        sb.append("Ansambli: ").append(formatAnsambli(c.getClanID(), ucesca)).append("\n");
         return sb.toString();
     }
 
-    private String formatAnsambli(int clanId) {
-        List<Ucesce> ucesca = komunikacija.Komunikacija.getInstanca().ucitajUcesca();
+    private String formatAnsambli(int clanId, List<Ucesce> ucesca) {
         if (ucesca == null || ucesca.isEmpty()) {
             return "Nema podataka.";
         }
@@ -197,18 +216,37 @@ public class PrikazClanovaController {
     }
 
     public void otvoriFormu() {
-        pripremiFormu();
         pcf.setVisible(true);
+        pripremiFormu();
     }
 
     public void pripremiFormu() {
-        List<ClanDrustva> clanovi = komunikacija.Komunikacija.getInstanca().ucitajClanove();
-        if (clanovi == null) {
-            clanovi = new java.util.ArrayList<>();
+        if (ucitavanjeClanova) {
+            return;
         }
-        ModelTabeleClan mtc = new ModelTabeleClan(clanovi);
-        pcf.getjTableClanovi().setModel(mtc);
-        podesiSirineKolona();
+        ucitavanjeClanova = true;
+        new SwingWorker<List<ClanDrustva>, Void>() {
+            @Override
+            protected List<ClanDrustva> doInBackground() {
+                return komunikacija.Komunikacija.getInstanca().ucitajClanove();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    List<ClanDrustva> clanovi = get();
+                    if (clanovi == null) {
+                        clanovi = new java.util.ArrayList<>();
+                    }
+                    pcf.getjTableClanovi().setModel(new ModelTabeleClan(clanovi));
+                    podesiSirineKolona();
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(pcf, "Sistem ne može da učita članove društva", ex);
+                } finally {
+                    ucitavanjeClanova = false;
+                }
+            }
+        }.execute();
     }
 
     public void osveziFormu() {
@@ -229,5 +267,27 @@ public class PrikazClanovaController {
         kolone.getColumn(4).setPreferredWidth(140); // Telefon
         kolone.getColumn(5).setPreferredWidth(260); // Mejl
         kolone.getColumn(6).setPreferredWidth(80);  // Admin ID
+    }
+
+    private void obrisiClanaUPozadini(ClanDrustva clan) {
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                komunikacija.Komunikacija.getInstanca().obrisiClanaDrustva(clan);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    UIHelper.showInfo(pcf, "Sistem je obrisao člana društva.");
+                    pripremiFormu();
+                    coordinator.Coordinator.getInstanca().osveziGlavnuFormu();
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(pcf, "Sistem ne može da obriše člana društva", ex);
+                }
+            }
+        }.execute();
     }
 }

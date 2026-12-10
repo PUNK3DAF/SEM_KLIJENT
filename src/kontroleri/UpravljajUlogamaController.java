@@ -6,6 +6,7 @@ import forme.UpravljajUlogamaForma;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 
 public class UpravljajUlogamaController {
 
@@ -17,20 +18,29 @@ public class UpravljajUlogamaController {
     }
 
     private void init() {
-        ucitajUloge();
-
         forma.getjButtonDodaj().addActionListener(e -> handleDodaj());
         forma.getjButtonZatvori().addActionListener(e -> forma.dispose());
     }
 
     private void ucitajUloge() {
-        List<Uloga> uloge = new ArrayList<>();
-        try {
-            uloge = komunikacija.Komunikacija.getInstanca().ucitajUloge();
-        } catch (Exception ex) {
-            UIHelper.showOperationError(forma, "Sistem ne može da učita uloge", ex);
-        }
-        forma.setUloge(uloge);
+        forma.getjButtonDodaj().setEnabled(false);
+        new SwingWorker<List<Uloga>, Void>() {
+            @Override
+            protected List<Uloga> doInBackground() {
+                return komunikacija.Komunikacija.getInstanca().ucitajUloge();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    forma.setUloge(get());
+                } catch (Exception ex) {
+                    UIHelper.showOperationError(forma, "Sistem ne može da učita uloge", ex);
+                } finally {
+                    forma.getjButtonDodaj().setEnabled(true);
+                }
+            }
+        }.execute();
     }
 
     private void handleDodaj() {
@@ -54,6 +64,7 @@ public class UpravljajUlogamaController {
 
     public void open() {
         forma.setLocationRelativeTo(null);
+        ucitajUloge();
         forma.setVisible(true);
     }
 }
