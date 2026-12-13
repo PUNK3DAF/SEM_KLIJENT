@@ -81,6 +81,7 @@ public class DodajDogadjajController {
                     }
                     if (mod == FormaMod.IZMENI) {
                         popuniFormu(dogadjaj);
+                        UIHelper.showInfo(forma, "Sistem je učitao događaj", "Uspeh");
                     }
                     forma.pack();
                 } catch (Exception ex) {
